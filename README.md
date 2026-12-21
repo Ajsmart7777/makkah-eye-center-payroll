@@ -44,3 +44,6 @@ Use Flutterwave test mode first. Validate bank codes and test account resolution
 - Test Flutterwave test transfers and reconciliation.
 - Set up database backups and restrict Netlify/GitHub account access.
 - Do not run real salary transfers until a finance officer has verified the end-to-end payment lifecycle.
+
+
+Build verification runs automatically on pushes to main and pull requests.
