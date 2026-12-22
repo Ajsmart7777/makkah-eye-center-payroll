@@ -2,3 +2,15 @@
 /* HMS-style full payroll register */.payroll-scroll{overflow-x:auto;overscroll-behavior-x:contain}.payroll-table{width:max-content;min-width:2480px;border-collapse:collapse;font-size:11px;white-space:nowrap}.payroll-table th{background:#eaf0ee;color:#304d48;text-align:center;vertical-align:middle;border:1px solid #d4dfda;padding:10px 9px;font-size:10px;letter-spacing:.35px}.payroll-table thead tr:first-child th{background:#dce9e4;color:#174f45;font-size:10px;font-weight:800}.payroll-table td{border:1px solid #e0e8e4;padding:9px 10px;text-align:right}.payroll-table td:nth-child(2),.payroll-table td:nth-child(3),.payroll-table td:first-child{text-align:left}.payroll-table .computed{background:#f0f6f3;font-weight:700}.payroll-table .deduction-total{color:#a4423d;background:#fbf0ee}.payroll-table .net-total{color:#135d4e;background:#e6f2ed;font-weight:800}.payroll-table .payroll-total td{background:#dce9e4;font-weight:800;border-top:2px solid #477d70}.payroll-table .payroll-total td:first-child{text-align:left}.payroll-table .plain{font-size:11px}@media print{@page{size:A3 landscape;margin:8mm}.payroll-scroll{overflow:visible!important}.payroll-table{min-width:0;width:100%;font-size:7px}.payroll-table th,.payroll-table td{padding:4px 3px;font-size:7px}.payroll-table th{white-space:normal}.payroll-table tr{break-inside:avoid}.panel{break-inside:avoid}.payroll-table .plain{display:none}}
 
 .cell-edit{display:block;width:100%;min-width:5rem;border:0;border-radius:4px;background:transparent;padding:5px 7px;text-align:right;color:inherit;font:inherit;cursor:pointer}.cell-edit:hover:not(:disabled){background:rgba(59,130,246,.09)}.cell-edit:disabled{cursor:default}.payroll-table td input{box-sizing:border-box;width:100%;min-width:5rem;border:1px solid #64748b;border-radius:4px;padding:5px 7px;text-align:right;font:inherit;color:inherit;background:var(--surface,#fff)}
+
+/* HMS payment schedule layout */
+.payment-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.payment-stats article{min-width:0;padding:14px}
+.payment-stats article b{font-size:17px;overflow-wrap:anywhere}
+.payment-table{min-width:1040px;width:100%;font-size:11px}
+.payment-table th{background:#eaf0ee;color:#304d48;border-bottom:1px solid #d4dfda}
+.payment-table td{vertical-align:middle}
+.payment-table input[type=checkbox]{width:17px;height:17px;accent-color:#176d63;cursor:pointer}
+.payment-note{margin:13px 0 0}
+@media(max-width:1050px){.payment-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:780px){.payment-stats{grid-template-columns:1fr 1fr}.payment-table{min-width:980px}}
