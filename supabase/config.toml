@@ -1,0 +1,4 @@
+project_id = "makkah-eye-center-payroll"
+
+[functions.makkah-flutterwave]
+verify_jwt = false
