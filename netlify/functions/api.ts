@@ -23,13 +23,13 @@ if(path==="/periods"&&method==="GET")return reply(200,(await pool.query("SELECT 
 if(path==="/periods"&&method==="POST"){
 const label=String(b.period||"").trim();if(!label)return reply(400,{error:"Period name is required"});
 const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
-const match=label.match(/^([A-Za-z]+)\\s+(\\d{4})$/);const month=match?monthNames.findIndex(x=>x.toLowerCase()===match[1].toLowerCase()):-1;
+const match=label.match(/^([A-Za-z]+)\s+(\d{4})$/);const month=match?monthNames.findIndex(x=>x.toLowerCase()===match[1].toLowerCase()):-1;
 if(month<0||!match)return reply(400,{error:"Use a valid month and year, for example January 2027"});
 const key=Number(match[2])*12+month;const client=await pool.connect();let created:any=null,source:any=null,copiedColumns=0,copiedEntries=0;
 try{await client.query("BEGIN");const duplicate=await client.query("SELECT id FROM payroll_periods WHERE lower(period)=lower($1)",[label]);if(duplicate.rowCount){await client.query("ROLLBACK");return reply(409,{error:"A payroll period with this month and year already exists"})}
 const r=await client.query("INSERT INTO payroll_periods(period) VALUES($1) RETURNING *",[label]);created=r.rows[0];
 const all=await client.query("SELECT * FROM payroll_periods WHERE id<>$1",[created.id]);
-const previous=all.rows.map((p:any)=>{const m=String(p.period||"").match(/^([A-Za-z]+)\\s+(\\d{4})$/);const ix=m?monthNames.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()):-1;return {...p,periodKey:m&&ix>=0?Number(m[2])*12+ix:-1}}).filter((p:any)=>p.periodKey>=0&&p.periodKey<key).sort((a:any,b:any)=>b.periodKey-a.periodKey)[0];
+const previous=all.rows.map((p:any)=>{const m=String(p.period||"").match(/^([A-Za-z]+)\s+(\d{4})$/);const ix=m?monthNames.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()):-1;return {...p,periodKey:m&&ix>=0?Number(m[2])*12+ix:-1}}).filter((p:any)=>p.periodKey>=0&&p.periodKey<key).sort((a:any,b:any)=>b.periodKey-a.periodKey)[0];
 if(previous){source=previous;const oldCols=(await client.query("SELECT * FROM payroll_columns WHERE period_id=$1 ORDER BY position",[previous.id])).rows;const remap=new Map<string,string>();
 for(const c of oldCols){const nc=(await client.query("INSERT INTO payroll_columns(period_id,name,kind,position) VALUES($1,$2,$3,$4) RETURNING id",[created.id,c.name,c.kind,c.position])).rows[0];remap.set(String(c.id),String(nc.id));copiedColumns++}
 const oldEntries=(await client.query("SELECT * FROM payroll_entries WHERE period_id=$1",[previous.id])).rows;
