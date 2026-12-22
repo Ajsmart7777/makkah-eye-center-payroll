@@ -96,7 +96,7 @@ await pool.query("UPDATE payroll_payment_batches SET status=$2,succeeded_count=$
 await audit(who,"payment.batch_submitted","payment_batch",batch.id,{period_id:id,batch_number:batchNumber,requested:rows.length,succeeded,failed});
 return reply(200,{batch_id:batch.id,batch_number:batchNumber,status:batchStatus,succeeded,failed,results})
 }
-if(sub==="transfers"&&method==="POST")return reply(409,{error:"Use the selected-staff payment batch workflow; the legacy all-staff transfer route is disabled."});
+if(sub==="transfers"&&method==="POST"&&!parts[3])return reply(409,{error:"Use the selected-staff payment batch workflow; the legacy all-staff transfer route is disabled."});
 if(sub==="transfers"&&parts[3]){
 const transferId=parts[3],tr=await pool.query("SELECT * FROM transfers WHERE id=$1 AND period_id=$2",[transferId,id]);
 if(!tr.rowCount)return reply(404,{error:"Transfer not found"});
