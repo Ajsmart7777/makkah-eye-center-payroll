@@ -1,4 +1,4 @@
-import { handler } from "../netlify/functions/api";
+import { handler } from "../netlify/functions/api.js";
 
 export default async function api(req: any, res: any) {
   try {
