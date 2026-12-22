@@ -100,7 +100,7 @@ if(sub==="transfers"&&method==="POST"&&!parts[3])return reply(409,{error:"Use th
 if(sub==="transfers"&&parts[3]){
 const transferId=parts[3],tr=await pool.query("SELECT * FROM transfers WHERE id=$1 AND period_id=$2",[transferId,id]);
 if(!tr.rowCount)return reply(404,{error:"Transfer not found"});
-if(parts[4]==="reconcile"&&method==="POST"){
+if(parts[4]==="mark-done"&&method==="POST"){const current=tr.rows[0];if(["successful","manual_paid"].includes(String(current.status)))return reply(409,{error:"This transfer is already recorded as paid."});await pool.query("UPDATE transfers SET status='manual_paid',response=$2,updated_at=now() WHERE id=$1",[transferId,JSON.stringify({manual_paid:true,marked_by:who,marked_at:new Date().toISOString(),note:String(b.note||"Manually confirmed by payroll operator")})]);await audit(who,"transfer.manually_marked_paid","transfer",transferId,{previous_status:current.status,amount:current.amount,reference:current.reference});return reply(200,{status:"manual_paid",message:"Transfer manually marked as paid and audited."})}\nif(parts[4]==="reconcile"&&method==="POST"){
 const current=tr.rows[0],saved=storedJson(current.response),savedMessage=String(saved?.message||"");
 if(current.status==="unknown"&&(saved?.definitive_rejection===true||/^Flutterwave\s+4\d{2}:/.test(savedMessage))){
 await pool.query("UPDATE transfers SET status='failed',updated_at=now() WHERE id=$1",[transferId]);
