@@ -84,7 +84,7 @@ await pool.query("UPDATE transfers SET status=$2,provider_reference=$3,response=
 results.push({id:tr.id,staff_id:x.staff_id,staff_name:x.full_name,status,reference,provider_reference:providerId||null});
 if(["submitted","successful"].includes(status))succeeded++;else failed++;
 }catch(err){
-const errorMessage=String(err),httpStatus=Number((err as any)?.httpStatus||Number(errorMessage.match(/^Flutterwave (\\d{3}):/)?.[1]||0));
+const errorMessage=String(err),httpStatus=Number((err as any)?.httpStatus||Number(errorMessage.match(/^Flutterwave (\d{3}):/)?.[1]||0));
 const definitiveRejection=httpStatus>=400&&httpStatus<500&&httpStatus!==408&&httpStatus!==429;
 const transferStatus=definitiveRejection?"failed":"unknown";
 await pool.query("UPDATE transfers SET status=$2,response=$3,updated_at=now() WHERE id=$1",[tr.id,transferStatus,JSON.stringify({message:errorMessage,http_status:httpStatus||null,definitive_rejection:definitiveRejection,provider_accepted:!definitiveRejection})]);
@@ -102,14 +102,14 @@ const transferId=parts[3],tr=await pool.query("SELECT * FROM transfers WHERE id=
 if(!tr.rowCount)return reply(404,{error:"Transfer not found"});
 if(parts[4]==="reconcile"&&method==="POST"){
 const current=tr.rows[0],saved=storedJson(current.response),savedMessage=String(saved?.message||"");
-if(current.status==="unknown"&&(saved?.definitive_rejection===true||/^Flutterwave\\s+4\\d{2}:/.test(savedMessage))){
+if(current.status==="unknown"&&(saved?.definitive_rejection===true||/^Flutterwave\s+4\d{2}:/.test(savedMessage))){
 await pool.query("UPDATE transfers SET status='failed',updated_at=now() WHERE id=$1",[transferId]);
 await audit(who,"transfer.reconciled","transfer",transferId,{status:"failed",reason:"Flutterwave returned a definitive HTTP rejection; no provider transfer was accepted"});
 return reply(200,{status:"failed",reason:savedMessage,provider_accepted:false})
 }
 let providerData:any=null,lookupErrors:string[]=[];
 const providerId=String(current.provider_reference||"");
-if(providerId&&/^\\d+$/.test(providerId)){try{providerData=await flw("/transfers/"+encodeURIComponent(providerId))}catch(err){lookupErrors.push(String(err))}}
+if(providerId&&/^\d+$/.test(providerId)){try{providerData=await flw("/transfers/"+encodeURIComponent(providerId))}catch(err){lookupErrors.push(String(err))}}
 if(!providerData){
 try{
 const matches=await flw("/transfers?reference="+encodeURIComponent(String(current.reference||"")));
