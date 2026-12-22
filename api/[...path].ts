@@ -7,12 +7,12 @@ export default async function api(req: any, res: any) {
       : req.body == null
         ? ""
         : JSON.stringify(req.body);
-    const result = await handler({
+    const result = (await handler({
       path: req.url || "/api",
       httpMethod: req.method || "GET",
       headers: req.headers || {},
       body,
-    } as any, {} as any);
+    } as any, {} as any)) || { statusCode: 200, headers: {}, body: "" };
     for (const [key, value] of Object.entries(result.headers || {})) {
       if (value != null) res.setHeader(key, String(value));
     }
